@@ -8,14 +8,16 @@ namespace MuscleFarmer
     public class ModEntry : Mod
     {
         private IRawTextureData transparentShirts;
+        private IRawTextureData torso;
         private bool wasShirtless;
         private string lastShirtId = "?";
 
         public override void Entry(IModHelper helper)
         {
-            this.transparentShirts = helper.ModContent.Load<IRawTextureData>("assets/torso.png");
+            this.transparentShirts = helper.ModContent.Load<IRawTextureData>("assets/transparent_shirts.png");
+            this.torso = helper.ModContent.Load<IRawTextureData>("assets/torso.png");
             helper.Events.Content.AssetRequested += this.OnAssetRequested;
-            helper.Events.GameLoop.SaveLoaded += (s, e) => { this.wasShirtless = this.IsShirtless(); this.Helper.GameContent.InvalidateCache("Characters/Farmer/farmer_base"); };
+            helper.Events.GameLoop.SaveLoaded += (s, e) => { this.wasShirtless = this.IsShirtless(); this.Helper.GameContent.InvalidateCache("Characters/Farmer/farmer_base"); this.Helper.GameContent.InvalidateCache("Characters/Farmer/shirts"); };
             helper.Events.GameLoop.UpdateTicked += this.OnUpdateTicked;
         }
 
@@ -42,15 +44,18 @@ namespace MuscleFarmer
 
         private void OnAssetRequested(object sender, AssetRequestedEventArgs e)
         {
-            if (!e.NameWithoutLocale.IsEquivalentTo("Characters/Farmer/farmer_base")) return;
+            bool isBase = e.NameWithoutLocale.IsEquivalentTo("Characters/Farmer/farmer_base");
+            bool isShirts = e.NameWithoutLocale.IsEquivalentTo("Characters/Farmer/shirts");
+            if (!isBase && !isShirts) return;
             if (!this.IsShirtless()) return;
+            var image = isBase ? this.torso : this.transparentShirts;
             e.Edit(asset =>
             {
                 var editor = asset.AsImage();
                 Type rectType = Type.GetType("Microsoft.Xna.Framework.Rectangle, MonoGame.Framework");
-                object rect = Activator.CreateInstance(rectType, 0, 0, this.transparentShirts.Width, this.transparentShirts.Height);
+                object rect = Activator.CreateInstance(rectType, 0, 0, image.Width, image.Height);
                 editor.GetType().GetMethod("PatchImage", new[] { typeof(IRawTextureData), rectType, rectType, typeof(PatchMode) })
-                    .Invoke(editor, new object[] { this.transparentShirts, null, rect, PatchMode.Overlay });
+                    .Invoke(editor, new object[] { image, null, rect, isBase ? PatchMode.Overlay : PatchMode.Replace });
             });
         }
 
@@ -61,7 +66,7 @@ namespace MuscleFarmer
             if (shirtless != this.wasShirtless)
             {
                 this.wasShirtless = shirtless;
-                this.Helper.GameContent.InvalidateCache("Characters/Farmer/farmer_base");
+                this.Helper.GameContent.InvalidateCache("Characters/Farmer/farmer_base"); this.Helper.GameContent.InvalidateCache("Characters/Farmer/shirts");
             }
         }
     }
