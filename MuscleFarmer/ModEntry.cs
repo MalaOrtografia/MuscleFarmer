@@ -55,7 +55,7 @@ namespace MuscleFarmer
                 Type rectType = Type.GetType("Microsoft.Xna.Framework.Rectangle, MonoGame.Framework");
                 int w = image.Width;
                 int h = image.Height;
-                object rect = Activator.CreateInstance(rectType, 0, 0, w, h);
+                object rect = Activator.CreateInstance(rectType, 0, isBase ? 0 : 416, w, h);
                 editor.GetType().GetMethod("PatchImage", new[] { typeof(IRawTextureData), rectType, rectType, typeof(PatchMode) })
                     .Invoke(editor, new object[] { image, null, rect, isBase ? PatchMode.Overlay : PatchMode.Replace });
             });
