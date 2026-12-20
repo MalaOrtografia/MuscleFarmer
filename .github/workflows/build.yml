@@ -1,0 +1,12 @@
+name: Build Muscle Farmer
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
+      - name: Build
+        run: dotnet build MuscleFarmer/MuscleFarmer.csproj -c Release
