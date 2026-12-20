@@ -53,7 +53,9 @@ namespace MuscleFarmer
             {
                 var editor = asset.AsImage();
                 Type rectType = Type.GetType("Microsoft.Xna.Framework.Rectangle, MonoGame.Framework");
-                object rect = Activator.CreateInstance(rectType, 0, 0, image.Width, image.Height);
+                int w = isBase ? image.Width : 256;
+                int h = isBase ? image.Height : 320;
+                object rect = Activator.CreateInstance(rectType, 0, 0, w, h);
                 editor.GetType().GetMethod("PatchImage", new[] { typeof(IRawTextureData), rectType, rectType, typeof(PatchMode) })
                     .Invoke(editor, new object[] { image, null, rect, isBase ? PatchMode.Overlay : PatchMode.Replace });
             });
@@ -62,8 +64,9 @@ namespace MuscleFarmer
         private void OnUpdateTicked(object sender, UpdateTickedEventArgs e)
         {
             if (!Context.IsWorldReady) return;
+            string before = this.lastShirtId;
             bool shirtless = this.IsShirtless();
-            if (shirtless != this.wasShirtless)
+            if (shirtless != this.wasShirtless || before != this.lastShirtId)
             {
                 this.wasShirtless = shirtless;
                 this.Helper.GameContent.InvalidateCache("Characters/Farmer/farmer_base"); this.Helper.GameContent.InvalidateCache("Characters/Farmer/shirts");
