@@ -13,9 +13,9 @@ namespace MuscleFarmer
 
         public override void Entry(IModHelper helper)
         {
-            this.transparentShirts = helper.ModContent.Load<IRawTextureData>("assets/transparent_shirts.png");
+            this.transparentShirts = helper.ModContent.Load<IRawTextureData>("assets/torso.png");
             helper.Events.Content.AssetRequested += this.OnAssetRequested;
-            helper.Events.GameLoop.SaveLoaded += (s, e) => { this.wasShirtless = this.IsShirtless(); this.Helper.GameContent.InvalidateCache("Characters/Farmer/shirts"); };
+            helper.Events.GameLoop.SaveLoaded += (s, e) => { this.wasShirtless = this.IsShirtless(); this.Helper.GameContent.InvalidateCache("Characters/Farmer/farmer_base"); };
             helper.Events.GameLoop.UpdateTicked += this.OnUpdateTicked;
         }
 
@@ -42,7 +42,7 @@ namespace MuscleFarmer
 
         private void OnAssetRequested(object sender, AssetRequestedEventArgs e)
         {
-            if (!e.NameWithoutLocale.IsEquivalentTo("Characters/Farmer/shirts")) return;
+            if (!e.NameWithoutLocale.IsEquivalentTo("Characters/Farmer/farmer_base")) return;
             if (!this.IsShirtless()) return;
             e.Edit(asset =>
             {
@@ -50,7 +50,7 @@ namespace MuscleFarmer
                 Type rectType = Type.GetType("Microsoft.Xna.Framework.Rectangle, MonoGame.Framework");
                 object rect = Activator.CreateInstance(rectType, 0, 0, this.transparentShirts.Width, this.transparentShirts.Height);
                 editor.GetType().GetMethod("PatchImage", new[] { typeof(IRawTextureData), rectType, rectType, typeof(PatchMode) })
-                    .Invoke(editor, new object[] { this.transparentShirts, null, rect, PatchMode.Replace });
+                    .Invoke(editor, new object[] { this.transparentShirts, null, rect, PatchMode.Overlay });
             });
         }
 
@@ -61,7 +61,7 @@ namespace MuscleFarmer
             if (shirtless != this.wasShirtless)
             {
                 this.wasShirtless = shirtless;
-                this.Helper.GameContent.InvalidateCache("Characters/Farmer/shirts");
+                this.Helper.GameContent.InvalidateCache("Characters/Farmer/farmer_base");
             }
         }
     }
