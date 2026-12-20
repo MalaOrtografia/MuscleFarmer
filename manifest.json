@@ -1,0 +1,9 @@
+{
+  "Name": "Muscle Farmer",
+  "Author": "Hector Gonzalez",
+  "Version": "0.4.0",
+  "Description": "Muscular farmer body with bare torso when no shirt is equipped. Original artwork and code.",
+  "UniqueID": "HectorGonzalez.MuscleFarmer",
+  "EntryDll": "MuscleFarmer.dll",
+  "MinimumApiVersion": "4.0.0"
+}
