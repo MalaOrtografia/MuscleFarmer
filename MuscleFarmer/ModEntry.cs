@@ -53,8 +53,8 @@ namespace MuscleFarmer
             {
                 var editor = asset.AsImage();
                 Type rectType = Type.GetType("Microsoft.Xna.Framework.Rectangle, MonoGame.Framework");
-                int w = isBase ? image.Width : 256;
-                int h = isBase ? image.Height : 320;
+                int w = image.Width;
+                int h = image.Height;
                 object rect = Activator.CreateInstance(rectType, 0, 0, w, h);
                 editor.GetType().GetMethod("PatchImage", new[] { typeof(IRawTextureData), rectType, rectType, typeof(PatchMode) })
                     .Invoke(editor, new object[] { image, null, rect, isBase ? PatchMode.Overlay : PatchMode.Replace });
