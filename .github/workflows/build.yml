@@ -8,5 +8,34 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '6.0.x'
+      - name: Download SMAPI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p lib smapi-download
+          url=$(gh api repos/Pathoschild/SMAPI/releases/latest --jq '.assets[] | select(.name | endswith("-installer.zip")) | .browser_download_url' | head -n 1)
+          echo "Downloading SMAPI from $url"
+          curl -L "$url" -o smapi.zip
+          unzip -q smapi.zip -d smapi-download
+          find smapi-download -name 'install.dat' -print0 | while IFS= read -r -d '' dat; do
+            dest="smapi-download/extracted-$(basename "$(dirname "$dat")")"
+            mkdir -p "$dest"
+            unzip -q -o "$dat" -d "$dest" || true
+          done
+          dll=$(find smapi-download -name 'StardewModdingAPI.dll' | head -n 1)
+          if [ -z "$dll" ]; then
+            echo "StardewModdingAPI.dll not found in the SMAPI download. Files found:"
+            find smapi-download -type f | head -n 100
+            exit 1
+          fi
+          cp "$dll" lib/StardewModdingAPI.dll
+          ls -l lib
       - name: Build
         run: dotnet build MuscleFarmer/MuscleFarmer.csproj -c Release
+      - name: Upload MuscleFarmer.dll
+        uses: actions/upload-artifact@v4
+        with:
+          name: MuscleFarmer
+          path: MuscleFarmer/bin/Release/net6.0/MuscleFarmer.dll
+          if-no-files-found: error
